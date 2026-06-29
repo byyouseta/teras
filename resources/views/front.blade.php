@@ -14,7 +14,7 @@
             <div class="card-body">
                 <div class="row justify-content-center">
                     <div class="col-sm mb-3">
-                        <a href="{{ route('agenda.dashboard') }}" class="text-decoration-none">
+                        <a href="{{ route('agenda.tamu') }}" class="text-decoration-none">
                             <div class="card shadow-sm h-100">
                                 <div class="card-body text-center">
                                     <img src="{{ asset('assets/images/discussion.png') }}" alt="Agenda" class="mb-3"
@@ -49,7 +49,7 @@
                             </div>
                         </a>
                     </div>
-                    <div class="col-sm mb-3">
+                    {{-- <div class="col-sm mb-3">
                         <a href="#" class="text-decoration-none">
                             <div class="card shadow-sm h-100">
                                 <div class="card-body text-center">
@@ -60,7 +60,7 @@
                                 </div>
                             </div>
                         </a>
-                    </div>
+                    </div> --}}
                     <div class="col-sm mb-3">
                         <a href="{{ route('etika.pelaporan') }}" class="text-decoration-none">
                             <div class="card shadow-sm h-100">
@@ -69,6 +69,18 @@
                                         style="max-height: 50px;">
                                     <h5 class="card-title">PETIK</h5>
                                     <p class="card-text text-muted">Pelaporan Dugaan Pelanggaran Etik</p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-sm mb-3">
+                        <a href="{{ route('peneliti.register') }}" class="text-decoration-none">
+                            <div class="card shadow-sm h-100">
+                                <div class="card-body text-center">
+                                    <img src="{{ asset('assets/images/analyze.png') }}" alt="Penelitian" class="mb-3"
+                                        style="max-height: 50px;">
+                                    <h5 class="card-title">SIPENELITI</h5>
+                                    <p class="card-text text-muted">Sistem Perizinan Penelitian Terintegrasi</p>
                                 </div>
                             </div>
                         </a>

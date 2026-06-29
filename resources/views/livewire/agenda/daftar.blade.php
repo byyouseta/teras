@@ -25,9 +25,12 @@
                     <div class="col-auto">
                         <button type="button" class="btn btn-secondary btn-sm" wire:click="resetCari">Reset</button>
                     </div>
-                    <div class="col-auto">
-
-                    </div>
+                    @if ($enablePeriode && Auth::user()->can('Patrik-Agenda-Update'))
+                        <div class="col-auto">
+                            <button type="button" class="btn btn-success btn-sm" wire:click="exportExcel"><i
+                                    class="material-icons-two-tone text-white">arrow_downward</i> Excel</button>
+                        </div>
+                    @endif
                 </form>
             </div>
 
@@ -49,8 +52,8 @@
                                 <label for="periode" class="ms-1">Periode</label>
                             </div>
                             <input type="text" class="form-control form-control-sm" id="periodeInput"
-                                placeholder="Periode" name="periode" wire:model.live.debounce.300ms="periode"
-                                {{ $enablePeriode ? '' : 'disabled' }} />
+                                style="max-width: 75px;" placeholder="Periode" name="periode"
+                                wire:model.live.debounce.300ms="periode" {{ $enablePeriode ? '' : 'disabled' }} />
                         </div>
                     </div>
 
@@ -84,7 +87,7 @@
                             <th style="width: 10%;">Status</th>
                             <th style="width: 10%;">PIC</th>
                             <th style="width: 10%;">Diajukan</th>
-                            <th style="width: 15%;"> Aksi</th>
+                            <th style="width: 15%;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -100,7 +103,7 @@
                                 </td>
                                 <td>{{ \Carbon\Carbon::parse($a->waktu_mulai)->format('H:i') }}</td>
                                 <td>{{ \Carbon\Carbon::parse($a->waktu_selesai)->format('H:i') }}</td>
-                                <td>{{ $a->ruangan->nama }}</td>
+                                <td>{{ $a->ruangan->nama ?? '-' }}</td>
                                 <td>
                                     @if ($a->tanggal < $now and $a->status != 'Selesai')
                                         <span class="badge rounded-pill text-bg-danger">{{ $a->status }}</span>
@@ -115,7 +118,7 @@
                                     @endif
                                 </td>
                                 <td>
-                                    {{ $a->userpic->name }}
+                                    {{ $a->userpic->name ?? '-' }}
                                 </td>
                                 <td>{{ \Carbon\Carbon::parse($a->created_at)->locale('id')->translatedFormat('d M Y H:i:s') }}
                                 </td>
@@ -125,14 +128,16 @@
                                             class="btn btn-success btn-sm" data-toggle="tooltip" data-placement="bottom"
                                             title="Detail">
                                             <i class="ti ti-info-circle align-middle"></i></a>
-
-                                        {{-- <a href="/agenda/edit/{{ Crypt::encrypt($a->id) }}"
-                                            class="btn btn-warning btn-sm" data-toggle="tooltip" data-placement="bottom"
-                                            title="Ubah">
-                                            <i class="ph ph-pencil-line align-middle"></i></a> --}}
-                                        <button wire:click="edit({{ $a->id }})" data-toggle="tooltip"
-                                            data-placement="bottom" title="Ubah" class="btn btn-warning btn-sm"><i
-                                                class="ti ti-pencil align-middle"></i></button>
+                                        @if ($a->status == 'Pengajuan' || $a->status == 'Ditolak' || Auth::user()->can('Patrik-Agenda-Update'))
+                                            <button wire:click="edit({{ $a->id }})" data-toggle="tooltip"
+                                                data-placement="bottom" title="Ubah"
+                                                class="btn btn-warning btn-sm"><i
+                                                    class="ti ti-pencil align-middle"></i></button>
+                                        @else
+                                            <button data-toggle="tooltip" data-placement="bottom" title="Ubah"
+                                                class="btn btn-warning btn-sm disabled"><i
+                                                    class="ti ti-pencil align-middle"></i></button>
+                                        @endif
                                         <button type="button"
                                             class="btn btn-danger btn-sm @if ($a->status != 'Pengajuan' && Auth::user()->cannot('Patrik-Agenda-Delete')) disabled @endif"
                                             data-toggle="tooltip" data-placement="bottom" title="Hapus"

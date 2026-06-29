@@ -50,12 +50,18 @@
                         <td>{{ \Carbon\Carbon::parse($r->created_at)->locale('id')->translatedFormat('d-M-Y H:i') }}
                         </td>
                         <td>
-                            @if ($r->resolved)
-                                <span class="badge bg-success">Selesai</span><br>
-                                <small
-                                    class="text-muted">{{ \Carbon\Carbon::parse($r->resolved_at)->locale('id')->translatedFormat('d-M-Y') }}</small>
+                            @if ($r->tindakLanjuts)
+                                @if ($r->tindakLanjuts->status_laporan == 'selesai')
+                                    <span class="badge bg-success">Selesai</span><br>
+                                    <small
+                                        class="text-muted">{{ \Carbon\Carbon::parse($r->resolved_at)->locale('id')->translatedFormat('d-M-Y') }}</small>
+                                @elseif ($r->tindakLanjuts->status_laporan == 'ditindaklanjuti')
+                                    <span class="badge bg-info text-dark">Ditindaklanjuti</span>
+                                @elseif ($r->tindakLanjuts->status_laporan == 'diproses')
+                                    <span class="badge bg-warning text-dark">Diproses</span>
+                                @endif
                             @else
-                                <span class="badge bg-warning text-dark">Belum</span>
+                                <span class="badge bg-secondary">Belum Ditindaklanjuti</span>
                             @endif
                         </td>
                         <td class="text-center">
@@ -114,10 +120,16 @@
                                 <p><strong>Kontak:</strong> {{ $selectedReport->phone ?? '-' }} /
                                     {{ $selectedReport->email ?? '-' }}</p>
                                 <p><strong>Status:</strong>
-                                    @if ($selectedReport->resolved)
-                                        <span class="badge bg-success">Selesai</span>
+                                    @if ($selectedReport->tindakLanjuts)
+                                        @if ($selectedReport->tindakLanjuts->status_laporan == 'selesai')
+                                            <span class="badge bg-success">Selesai</span>
+                                        @elseif ($selectedReport->tindakLanjuts->status_laporan == 'diproses')
+                                            <span class="badge bg-warning text-dark">Diproses</span>
+                                        @elseif ($selectedReport->tindakLanjuts->status_laporan == 'ditindaklanjuti')
+                                            <span class="badge bg-info text-dark">Ditindaklanjuti</span>
+                                        @endif
                                     @else
-                                        <span class="badge bg-warning text-dark">Belum</span>
+                                        <span class="badge bg-secondary">Belum Ditindaklanjuti</span>
                                     @endif
                                 </p>
                                 <p><strong>Dibuat:</strong>

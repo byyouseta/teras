@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Agenda;
 
+use App\Exports\AgendaExport;
 use App\Models\Agenda;
 use App\Models\Ruangan;
 use App\Models\User;
@@ -10,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithoutUrlPagination;
 use Livewire\WithPagination;
+use Maatwebsite\Excel\Facades\Excel;
 
 class Daftar extends Component
 {
@@ -42,7 +44,7 @@ class Daftar extends Component
         'pengundang' => 'required|numeric',
         'tanggal' => 'required|date',
         'waktuMulai' => 'required|date_format:H:i',
-        'waktuSelesai' => 'required|date_format:H:i',
+        'waktuSelesai' => 'required|date_format:H:i|after:waktuMulai',
     ];
 
     public $enablePeriode = true;
@@ -50,6 +52,11 @@ class Daftar extends Component
     public function render()
     {
         $query = Agenda::query();
+
+        //Jika tidak memiliki akses untuk menghapus agenda maka filter hanya menampilkan agenda yang dibuat oleh user tersebut
+        if (!Auth::user()->can('Patrik-Agenda-Delete')) {
+            $query->where('pic', Auth::user()->id);
+        }
 
         if ($this->cariNamaAgenda) {
             $query->where('nama_agenda', 'like', '%' . $this->cariNamaAgenda . '%');
@@ -96,6 +103,16 @@ class Daftar extends Component
 
         $this->today = request()->query('view') === 'today' ? true : false;
         $this->agendaStatus = request()->query('status') ? request()->query('status') : '';
+    }
+
+    public function exportExcel()
+    {
+        $date = Carbon::createFromFormat('Y-m', $this->periode);
+
+        return Excel::download(
+            new AgendaExport($date->year, $date->month, auth()->id()),
+            'agenda-' . $this->periode . '.xlsx'
+        );
     }
 
     // Reset pagination setiap kali filter berubah

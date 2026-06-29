@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 
 class EtikaController extends Controller
@@ -69,5 +70,18 @@ class EtikaController extends Controller
 
         // force download
         return response()->download($full);
+    }
+
+    public function filePendukung($filename)
+    {
+        $path = public_path('assets/document/' . $filename);
+
+        // dd($path);
+
+        if (!File::exists($path)) {
+            abort(404, 'Dokumen tidak ditemukan');
+        }
+
+        return response()->file($path);
     }
 }

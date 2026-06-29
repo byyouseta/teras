@@ -43,7 +43,7 @@ class Agenda extends Model
 
     public function ruangan()
     {
-        return $this->belongsTo('App\Models\Ruangan');
+        return $this->belongsTo('App\Models\Ruangan')->withTrashed();
     }
 
     public function tamu()

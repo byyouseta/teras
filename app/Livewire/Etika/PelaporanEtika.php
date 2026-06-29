@@ -2,8 +2,14 @@
 
 namespace App\Livewire\Etika;
 
+use App\Models\OtpPelaporanEtika;
 use App\Models\PelaporanEtik;
+use GuzzleHttp\Client;
+use GuzzleHttp\Exception\RequestException;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\Testing\Fluent\Concerns\Has;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -34,11 +40,27 @@ class PelaporanEtika extends Component
 
     public $file; // single file upload; change to array if multiple
     public $agree = false;
+    public $step = 1; // untuk multi-step form
+    public $noTicket = '';
 
     // simple anti-spam (you can replace with reCaptcha)
     public $captchaQuestion;
     public $captchaAnswer;
     public $captchaUser;
+
+    // step 3
+    public $noTiket;
+
+    public $inputTiket;
+    public $otpInputs = ['', '', '', '', '', ''];
+    public $otp;
+    private $otpRecord;
+    public $statusKirimOtp = false;
+
+    public $showOtpForm = false;
+    public $showResult = false;
+
+    public $detailTiket;
 
     protected $rules = [
         'status' => 'required|in:Korban,Saksi',
@@ -147,6 +169,9 @@ class PelaporanEtika extends Component
         // reset form
         $this->resetExcept('captchaQuestion', 'captchaAnswer');
         $this->generateCaptcha();
+        $this->noTicket = $report->ticket_no;
+
+        $this->step = 2; // show thank you message
 
         session()->flash('message', 'Laporan berhasil disimpan.');
     }
@@ -154,7 +179,105 @@ class PelaporanEtika extends Component
     public function resetForm()
     {
         $this->reset();
+        $this->step = 1;
+        $this->noTicket = null;
         $this->generateCaptcha();
+    }
+
+    public function cekTiket()
+    {
+        $this->validate([
+            'inputTiket' => 'required'
+        ]);
+
+        // cari tiket
+        $data = PelaporanEtik::where('ticket_no', $this->inputTiket)->first();
+
+        if (!$data) {
+            $this->addError('inputTiket', 'Tiket tidak ditemukan');
+            return;
+        }
+
+        // kirim OTP (WA / Email)
+        $this->sendOtp($data->phone);
+        if (!$this->statusKirimOtp) {
+            return;
+        }
+        $this->showOtpForm = true;
+    }
+
+    public function sendOtp($phone)
+    {
+        // generate OTP (6 digit)
+        $otp = rand(100000, 999999);
+
+        // simpan OTP ke DB
+        OtpPelaporanEtika::updateOrCreate(
+            ['no_tiket' => $this->inputTiket],
+            [
+                'contact' => $phone ?? null,
+                'otp_hash' => Hash::make($otp),
+                'expired_at' => now()->addMinutes(5),
+                'attempts' => 0,
+                'is_verified' => false,
+            ]
+        );
+
+        // kirim OTP via WA API
+        try {
+            $client = new Client();
+
+            $client->request('POST', env('DOMAIN_WA') . '/api/send-otp', [
+                'headers' => [
+                    'Authorization' => 'Bearer ' . env('TOKEN_WA'),
+                    'Accept' => 'application/json',
+                ],
+                'json' => [
+                    'phone' => $phone,
+                    'otp' => $otp,
+                    'aplikasi' => 'PETIK'
+                ]
+            ]);
+        } catch (RequestException $e) {
+            $this->addError('inputTiket', 'Gagal mengirim OTP. Hubungi admin untuk bantuan.');
+            $this->statusKirimOtp = false;
+            return;
+        }
+
+        // simpan state
+        $this->otpRecord = $otp;
+        $this->statusKirimOtp = true;
+
+        session()->flash('message', 'OTP telah dikirim. Silakan cek WhatsApp Anda.');
+    }
+
+    public function verifOtp()
+    {
+        $this->otp = implode('', $this->otpInputs);
+
+        $this->validate([
+            'otp' => 'required|digits:6'
+        ]);
+
+        $cekOtp = OtpPelaporanEtika::where('no_tiket', $this->inputTiket)->first();
+
+        // validasi OTP (dummy)
+        if (!$cekOtp || $cekOtp->is_verified || $cekOtp->expired_at->isPast() || !Hash::check($this->otp, $cekOtp->otp_hash)) {
+            $this->addError('otp', 'OTP salah');
+            return;
+        }
+
+        // ambil data tiket
+        $this->detailTiket = PelaporanEtik::where('ticket_no', $this->inputTiket)->first();
+
+        $this->step = null;
+        $this->showResult = true;
+    }
+
+    public function showCekPelaporan()
+    {
+        $this->resetExcept('captchaQuestion', 'captchaAnswer');
+        $this->step = 3;
     }
 
     public function render()

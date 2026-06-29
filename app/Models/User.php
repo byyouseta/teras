@@ -80,7 +80,7 @@ class User extends Authenticatable
 
     public function unit()
     {
-        return $this->belongsTo('App\Models\Unit');
+        return $this->belongsTo('App\Models\Unit')->withTrashed();
     }
 
     public function agenda()
@@ -96,5 +96,13 @@ class User extends Authenticatable
     public function picTimeline()
     {
         return $this->hasMany('App\Models\AgendaTimeline', 'id', 'pic');
+    }
+
+    public function approvedDocumentVersions()
+    {
+        return $this->hasMany(
+            ResearchDocumentVersions::class,
+            'approved_by'
+        );
     }
 }

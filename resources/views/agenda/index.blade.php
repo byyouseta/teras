@@ -8,7 +8,7 @@
 
 @section('breadcrumb')
     <ul class="breadcrumb mb-0">
-        <li class="breadcrumb-item"><a href="{{ route('inovasi.index') }}">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('agenda.dashboard') }}">Dashboard</a></li>
         {{-- <li class="breadcrumb-item" aria-current="page">List</li> --}}
     </ul>
 @endsection
@@ -27,7 +27,11 @@
                 <h6 class="mb-2 f-w-400 text-muted">Total Agenda yang diajukan bulan ini</h6>
                 <h4 class="mb-3">{{ $agendaBulanIni->count() }}
                     <span class="badge bg-light-primary border border-primary"><i class="ti ti-trending-up"></i>
-                        {{ number_format(($agendaBulanIni->count() / $agendaBulanLalu->count()) * 100 ?? 0, 2, ',', '.') }}%
+                        @if ($agendaBulanLalu->count() > 0)
+                            {{ number_format(($agendaBulanIni->count() / $agendaBulanLalu->count()) * 100, 2, ',', '.') }}%
+                        @else
+                            0,00%
+                        @endif
                     </span>
                 </h4>
                 <p class="mb-0 text-muted text-sm">Perbandingan dengan bulan lalu <span
@@ -42,7 +46,12 @@
                 <h6 class="mb-2 f-w-400 text-muted">Agenda yang disetujui</h6>
                 <h4 class="mb-3">{{ $agendaBulanIni->where('status', '!=', 'Ditolak')->count() }}<span
                         class="badge bg-light-success border border-success"><i class="ti ti-checks"></i>
-                        {{ number_format(($agendaBulanIni->where('status', '!=', 'Ditolak')->count() / $agendaBulanLalu->where('status', '!=', 'Ditolak')->count()) * 100 ?? 0, 2, ',', '.') }}</span>
+                        @if ($agendaBulanLalu->where('status', '!=', 'Ditolak')->count() > 0)
+                            {{ number_format(($agendaBulanIni->where('status', '!=', 'Ditolak')->count() / $agendaBulanLalu->where('status', '!=', 'Ditolak')->count()) * 100, 2, ',', '.') }}%
+                        @else
+                            0,00%
+                        @endif
+                    </span>
                 </h4>
                 <p class="mb-0 text-muted text-sm">Perbandingan dengan bulan lalu <span
                         class="text-success">{{ $agendaBulanLalu->where('status', '!=', 'Ditolak')->count() }}</span></p>
@@ -55,7 +64,12 @@
                 <h6 class="mb-2 f-w-400 text-muted">Agenda yang ditolak</h6>
                 <h4 class="mb-3">{{ $agendaBulanIni->where('status', '=', 'Ditolak')->count() }}<span
                         class="badge bg-light-danger border border-danger"><i class="ti ti-circle-x"></i>
-                        {{ number_format(($agendaBulanIni->where('status', '=', 'Ditolak')->count() / $agendaBulanLalu->where('status', '=', 'Ditolak')->count()) * 100 ?? 0, 2, ',', '.') }}</span>
+                        @if ($agendaBulanLalu->where('status', '=', 'Ditolak')->count() > 0)
+                            {{ number_format(($agendaBulanIni->where('status', '=', 'Ditolak')->count() / $agendaBulanLalu->where('status', '=', 'Ditolak')->count()) * 100, 2, ',', '.') }}%
+                        @else
+                            0,00%
+                        @endif
+                    </span>
                 </h4>
                 <p class="mb-0 text-muted text-sm">Perbandingan dengan bulan lalu <span
                         class="text-danger">{{ $agendaBulanLalu->where('status', '=', 'Ditolak')->count() }}</span>
@@ -69,7 +83,12 @@
                 <h6 class="mb-2 f-w-400 text-muted">Agenda yang sudah selesai</h6>
                 <h4 class="mb-3">{{ $agendaBulanIni->where('status', '=', 'Selesai')->count() }}<span
                         class="badge bg-light-info border border-info"><i class="ti ti-check"></i>
-                        {{ number_format(($agendaBulanIni->where('status', '=', 'Selesai')->count() / $agendaBulanLalu->where('status', '=', 'Selesai')->count()) * 100 ?? 0, 2, ',', '.') }}</span>
+                        @if ($agendaBulanLalu->where('status', '=', 'Selesai')->count() > 0)
+                            {{ number_format(($agendaBulanIni->where('status', '=', 'Selesai')->count() / $agendaBulanLalu->where('status', '=', 'Selesai')->count()) * 100, 2, ',', '.') }}%
+                        @else
+                            0,00%
+                        @endif
+                    </span>
                 </h4>
                 <p class="mb-0 text-muted text-sm">Perbandingan dengan bulan lalu <span
                         class="text-info">{{ $agendaBulanLalu->where('status', '=', 'Selesai')->count() }}</span>
@@ -81,8 +100,7 @@
         <h5 class="mb-3">Agenda Statistik</h5>
         <div class="card">
             <div class="card-body">
-                <h6 class="mb-2 f-w-400 text-muted">Agenda yang diajukan Tahun ini</h6>
-                <h3 class="mb-0">{{ $dataAgenda->count() }}</h3>
+
                 @livewire('agenda.stat-agenda-bulanan')
             </div>
         </div>

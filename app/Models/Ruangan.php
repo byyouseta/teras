@@ -21,6 +21,6 @@ class Ruangan extends Model
 
     public function agenda()
     {
-        return $this->hasOne('App\Models\Agenda');
+        return $this->hasOne('App\Models\Agenda')->withTrashed();
     }
 }

@@ -36,6 +36,8 @@
         /* Override agar konten & header full */
         .pc-container {
             margin-left: 0 !important;
+            padding: 10px !important;
+            overflow: hidden !important;
         }
 
         .pc-header {
@@ -77,29 +79,33 @@
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link active" aria-current="page" href="#"><i class="ti ti-home"></i>
+                        <a class="nav-link" aria-current="page" href="/"><i class="ti ti-home"></i>
                             TerasApps</a>
                     </li>
-                    {{-- <li class="nav-item">
-                        <a class="nav-link" href="#">Link</a>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
-                            aria-expanded="false">
-                            Dropdown
-                        </a>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="#">Action</a></li>
-                            <li><a class="dropdown-item" href="#">Another action</a></li>
-                            <li>
-                                <hr class="dropdown-divider">
-                            </li>
-                            <li><a class="dropdown-item" href="#">Something else here</a></li>
-                        </ul>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link disabled" aria-disabled="true">Disabled</a>
-                    </li> --}}
+                    @hasSection('header-menus')
+                        {{-- <li class="nav-item">
+                            <a class="nav-link" href="#">Link</a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                                aria-expanded="false">
+                                Dropdown
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#">Action</a></li>
+                                <li><a class="dropdown-item" href="#">Another action</a></li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+                                <li><a class="dropdown-item" href="#">Something else here</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link disabled" aria-disabled="true">Disabled</a>
+                        </li> --}}
+                        @yield('header-menus')
+                    @endif
+                    @stack('header-menus')
                 </ul>
                 <!-- Tombol Login kanan -->
                 <div class="d-flex">
@@ -125,14 +131,14 @@
 
     <!-- ======= CONTENT ======= -->
     <div class="pc-container">
-        <div class="pc-content">
+        {{-- <div class="pc-content"> --}}
 
-            <!-- [ Main Content ] start -->
-            <div class="row justify-content-center align-items-center">
-                @yield('content')
-            </div>
-            <!-- [ Main Content ] end -->
+        <!-- [ Main Content ] start -->
+        <div class="row justify-content-center align-items-center">
+            @yield('content')
         </div>
+        <!-- [ Main Content ] end -->
+        {{-- </div> --}}
     </div>
     <!-- ======= END CONTENT ======= -->
 

@@ -6,11 +6,14 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\EtikaController;
 use App\Http\Controllers\InovasiController;
 use App\Http\Controllers\MasterController;
+use App\Http\Controllers\MasterPenelitianController;
+use App\Http\Controllers\PenelitiController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SipenelitiController;
 use App\Livewire\Agenda\Detail;
+use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
-use App\Models\Inovasi;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +27,7 @@ Route::get('/', function () {
 
 Route::get('/login', Login::class)->name('login');
 // Route::get('/register', Register::class)->name('register');
+Route::get('/forgot-password', ForgotPassword::class)->name('password.request');
 
 Route::get('/dashboard', function () {
     return view('dashboard');
@@ -39,20 +43,23 @@ Route::middleware('auth')->group(function () {
 
     // Route::get('/agenda/{id}/detail', Detail::class)->name('agenda.detail');
     Route::get('/profile-image/{filename}', function ($filename) {
-        $path = storage_path('app/public/profile/' . $filename);
+        $path = storage_path('app/public/profile/'.$filename);
 
-        if (!File::exists($path)) {
+        if (! File::exists($path)) {
             abort(404);
         }
 
         $file = File::get($path);
         $type = File::mimeType($path);
 
-        return response($file, 200)->header("Content-Type", $type);
+        return response($file, 200)->header('Content-Type', $type);
     })->name('profile.image');
 });
 
-//Middleware Auth dicontroller saja
+Route::get('/agenda/tamu', function () {
+    return view('agenda.tamu');
+})->name('agenda.tamu');
+// Middleware Auth dicontroller saja
 Route::get('/agenda/dashboard', [AgendaController::class, 'dashboard'])->name('agenda.dashboard');
 Route::get('/agenda/daftar', [AgendaController::class, 'index'])->name('agenda.list');
 Route::get('/agenda/{id}/detail', [AgendaController::class, 'detail'])->name('agenda.detail');
@@ -69,6 +76,8 @@ Route::get('/agenda/daftar-hadir/{filename}', [AgendaController::class, 'viewDaf
 Route::get('/agenda/presensi', [AgendaController::class, 'presensi'])->name('agenda.presensi');
 
 Route::get('/etika/pelaporan', [EtikaController::class, 'pelaporan'])->name('etika.pelaporan')->middleware('throttle:5,1');
+Route::get('/etika/dokumen/{filename}', [EtikaController::class, 'filePendukung'])
+    ->name('etika.dokumen.view')->middleware('throttle:5,1');
 Route::middleware('auth')->group(function () {
     Route::get('/etika/tindaklanjut', [EtikaController::class, 'tindaklanjut'])->name('etika.tindaklanjut');
     Route::get('/etika', [EtikaController::class, 'main'])->name('etika.main');
@@ -76,13 +85,31 @@ Route::middleware('auth')->group(function () {
     Route::get('/etika/rtl/{file}', [EtikaController::class, 'fileRtl'])->name('etika.file.tindak.lanjut');
 });
 
+Route::get('/sipeneliti/register', [SipenelitiController::class, 'index'])->name('peneliti.register');
+Route::get('/sipeneliti/tracking', [SipenelitiController::class, 'tracking'])->name('peneliti.tracking');
+Route::get('/sipeneliti/followup/{attachment}/preview', [SipenelitiController::class, 'preview'])->name('peneliti.followup.attachment.preview');
+Route::get('/sipeneliti/followup/{attachment}/download', [SipenelitiController::class, 'download'])->name('peneliti.followup.attachment.download');
+
+Route::get('/peneliti/index', [PenelitiController::class, 'index'])->name('peneliti.dashboard');
+Route::get('/peneliti/list', [PenelitiController::class, 'list'])->name('peneliti.list');
+Route::get('/peneliti/ethics', [PenelitiController::class, 'ethics'])->name('peneliti.list.ethics');
+Route::get('/peneliti/{researchRequest}/show', [PenelitiController::class, 'show'])->name('research.show');
+Route::get('/peneliti/{researchRequest}/ethics', [PenelitiController::class, 'ethicsshow'])->name('research.show-ethics');
+
+Route::get('/peneliti/{document}/preview', [PenelitiController::class, 'preview'])->name('research-document.preview');
+Route::get('/peneliti/document-version/{id}/preview', [PenelitiController::class, 'previewDocumentVersion'])->name('research-document-version.preview');
+Route::get('/peneliti/{document}/download', [PenelitiController::class, 'download'])->name('research-document.download');
+Route::get('/peneliti/document-version/{id}/download', [PenelitiController::class, 'downloadDocumentVersion'])->name('research-document-version.download');
+
+Route::get('/peneliti/master/template', [MasterPenelitianController::class, 'masterTemplate'])->name('peneliti.master.template');
+
 Route::get('/master/unit', [MasterController::class, 'masterUnit'])->name('master.unit');
 Route::get('/master/pegawai', [MasterController::class, 'masterPegawai'])->name('master.pegawai');
 Route::get('/master/ruangan', [MasterController::class, 'masterRuangan'])->name('master.ruangan');
 Route::get('/master/users', [MasterController::class, 'masterUsers'])->name('master.users');
 Route::get('/master/logs', [MasterController::class, 'logUsers'])->name('master.logusers');
 
-//Modul Inovasi
+// Modul Inovasi
 Route::get('/inovasi/index', [InovasiController::class, 'index'])->name('inovasi.index');
 Route::get('/inovasi/daftar', [InovasiController::class, 'list'])->name('inovasi.list');
 Route::get('/inovasi/periode', [InovasiController::class, 'periode'])->name('inovasi.periode');

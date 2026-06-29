@@ -15,7 +15,7 @@ class Unit extends Model
 
     public function user()
     {
-        return $this->hasMany('App\Models\User');
+        return $this->hasMany('App\Models\User')->withTrashed();
     }
 
     public function timeline()

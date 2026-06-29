@@ -3,7 +3,7 @@
         <div class="card-body">
             <div class="d-flex justify-content-between align-items-end mb-4">
                 <h3 class="mb-0"><b>Login</b></h3>
-                <a href="#" class="link-primary">Don't have an account?</a>
+                {{-- <a href="#" class="link-primary">Don't have an account?</a> --}}
             </div>
             <form wire:submit.prevent="login" id="login-form">
                 <div class="form-group mb-3">
@@ -16,16 +16,21 @@
                 </div>
                 <div class="form-group mb-3">
                     <label class="form-label">Password</label>
-                    <div class="input-group">
+                    <div class="position-relative">
                         <input type="{{ $showPassword ? 'text' : 'password' }}"
-                            class="form-control @error('password') is-invalid @enderror" placeholder="Password"
-                            wire:model="password" autocomplete="on">
-                        <button type="button" class="btn btn-outline-secondary" wire:click="$toggle('showPassword')">
+                            class="form-control pe-5 @error('password') is-invalid @enderror" placeholder="Password"
+                            wire:model="password">
+
+                        <button type="button"
+                            class="btn position-absolute top-50 end-0 translate-middle-y border-0 bg-transparent"
+                            wire:click="$toggle('showPassword')">
+
                             @if ($showPassword)
                                 <i class="ti ti-eye-off"></i>
                             @else
                                 <i class="ti ti-eye"></i>
                             @endif
+
                         </button>
                     </div>
 
@@ -56,6 +61,16 @@
                 </div>
             </form>
 
+            @if (session('sukses'))
+                <div class="alert alert-success mt-3">
+                    {{ session('sukses') }}
+                </div>
+            @elseif(session('error'))
+                <div class="alert alert-danger mt-3">
+                    {{ session('error') }}
+                </div>
+            @endif
+
             <div class="saprator mt-3">
                 <span>Menu</span>
             </div>
@@ -70,10 +85,11 @@
                 </div>
                 <div class="col-4">
                     <div class="d-grid">
-                        <button type="button" class="btn mt-2 btn-light-primary bg-light text-muted">
+                        <a href="{{ route('password.request') }}" wire:navigate type="button"
+                            class="btn mt-2 btn-light-primary bg-light text-muted">
                             <img src="{{ asset('assets/images/lock.png') }}" alt="img" style="width: 16px;"><span
                                 class="d-none d-sm-inline-block"> Forgot Password</span>
-                        </button>
+                        </a>
                     </div>
                 </div>
                 <div class="col-4">
@@ -108,7 +124,5 @@
         </script>
     @endscript
     <script src="https://www.google.com/recaptcha/api.js?render={{ config('recaptchav3.sitekey') }}"></script>
-
-
 
 </div>

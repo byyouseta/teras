@@ -6,6 +6,7 @@ use App\Models\Unit;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\Validate;
 use Livewire\Component;
 use Livewire\WithoutUrlPagination;
 use Livewire\WithPagination;
@@ -55,6 +56,8 @@ class Pegawai extends Component
 
     public function render()
     {
+        $this->authorize('Akses-Roles-Create');
+
         $roleUser = User::query();
         $query = User::query();
 
@@ -92,6 +95,8 @@ class Pegawai extends Component
 
     public function simpan()
     {
+        $this->authorize('Akses-Roles-Create');
+
         $this->validate();
 
         if ($this->userId) {
@@ -142,6 +147,8 @@ class Pegawai extends Component
 
     public function edit($id)
     {
+        $this->authorize('Akses-Roles-Create');
+
         $data = User::with('pegawai')->where('id', $id)->first();
 
         $this->userId = $id;
@@ -163,6 +170,8 @@ class Pegawai extends Component
 
     public function hapus()
     {
+        $this->authorize('Akses-Roles-Create');
+
         $hapus = User::find($this->idYangAkanDihapus);
 
         if ($hapus) {
@@ -201,6 +210,8 @@ class Pegawai extends Component
 
     public function bukaTampilanRole($id)
     {
+        $this->authorize('Akses-Roles-Create');
+
         $data = User::with('unit')->where('id', $id)->first();
 
         $this->userId = $id;

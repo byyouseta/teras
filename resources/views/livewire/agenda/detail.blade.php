@@ -16,7 +16,7 @@
                     <div class="col-auto">
                         <a href="{{ route('agenda.list') }}" class="btn btn-primary btn-sm">Kembali</a>
                     </div>
-                    @if ($agenda->status == 'Pengajuan' || $agenda->status == 'Ditolak')
+                    @if (Auth::user()->can('Patrik-Agenda-Update') && ($agenda->status == 'Pengajuan' || $agenda->status == 'Ditolak'))
                         <div class="col-auto">
                             <button type="button" class="btn btn-info btn-sm"
                                 wire:click="verifikasiModal">Verifikasi</button>
@@ -58,7 +58,8 @@
                     </tr>
                     <tr>
                         <th style="width: 15%;">Tempat</th>
-                        <td style="width: 35%;">{{ $agenda->ruangan->nama }}</td>
+                        <td style="width: 35%;">
+                            {{ $agenda->ruangan->nama ?? '- (Unit ID: ' . $agenda->ruangan_id . ')' }}</td>
                         <th style="width: 15%;">Notulen</th>
                         <td style="width: 35%;">
                             @if (!empty($agenda->notulen))
@@ -200,7 +201,8 @@
                                 </select>
                                 <input type="number" class="form-control form-control-sm w-20"
                                     placeholder="Urutan Undangan" min="1" step="1" wire:model='urutan'>
-                                <button class="btn btn-sm btn-primary"
+                                <button
+                                    class="btn btn-sm btn-primary {{ $statusEditUndangan == false ? 'disabled' : '' }}"
                                     type="submit">{{ $editNamaUndangan ? 'Update' : 'Tambah' }}</button>
                                 @if ($editNamaUndangan)
                                     <button class="btn btn-sm btn-secondary ms-2" wire:click='batalEdit'
@@ -258,7 +260,7 @@
                                     <tr wire:key="data_peserta_{{ $list->id }}">
                                         <td class="text-center">{{ $list->pivot->urutan }}</td>
                                         <td>{{ $list->name }}</td>
-                                        <td>{{ $list->unit->nama_unit }}</td>
+                                        <td>{{ $list->unit->nama_unit ?? '- (Unit ID: ' . $list->unit_id . ')' }}</td>
                                         <td class="text-center"><span
                                                 class="badge rounded-pill {{ $list->pivot->presensi == 'belum' ? 'text-bg-danger' : 'text-bg-success' }}">
                                                 {{ $list->pivot->presensi }}</span>
@@ -273,8 +275,14 @@
                                                     wire:click="editUndangan({{ $list->pivot->id }})">
                                                     <i class="ti ti-pencil align-middle"></i>
                                                 </button>
+                                                @php
+                                                    $disableDelete =
+                                                        $statusEditUndangan && $agenda->status != 'Selesai'
+                                                            ? false
+                                                            : true;
+                                                @endphp
                                                 <button type="button"
-                                                    class="btn btn-danger btn-sm {{ $statusEditUndangan == false ? 'disabled' : '' }} {{ $agenda->status == 'Selesai' || Auth::user()->cannot('Patrik-Agenda-Delete') ? 'disabled' : '' }}"
+                                                    class="btn btn-danger btn-sm {{ $disableDelete ? 'disabled' : '' }}"
                                                     data-toggle="tooltip" data-placement="bottom" title="Hapus"
                                                     data-bs-toggle="modal" data-bs-target="#modalKonfirmasiHapus"
                                                     wire:click="$set('idYangAkanDihapus', {{ $list->id }})">

@@ -1,74 +1,78 @@
 <div>
+    <h6 class="mb-2 f-w-400 text-muted d-flex align-items-center gap-2">
+        Agenda yang diajukan
+        <select name="tahun" class="form-control form-control-sm w-auto pe-5"
+            wire:model.live.debounce.500ms="selectedYear">
+
+            @foreach ($availableYears as $year)
+                <option value="{{ $year }}">{{ $year }}</option>
+            @endforeach
+
+        </select>
+    </h6>
+    <h3 class="mb-0">{{ array_sum($dataPoints ?? []) }}</h3>
     {{--
         Wadah untuk Chart.
         ID ini akan digunakan oleh JavaScript (ApexCharts) untuk me-render grafik.
     --}}
-    <div id="apexChartContainer"></div>
+    <div id="apexChartContainer" wire:ignore></div>
 
     {{--
         Skrip JavaScript untuk me-render ApexCharts.
         Kita menggunakan Livewire hooks 'dom:load' untuk memastikan elemen sudah dimuat.
     --}}
-    <script>
-        // Pastikan ApexCharts sudah dimuat sebelum skrip ini dijalankan
-        document.addEventListener('livewire:initialized', () => {
-            // Data awal dari Livewire component
-            const initialDataPoints = @json($dataPoints);
-            const initialLabels = @json($labels);
 
-            // Konfigurasi Chart
-            var options = {
+    <script>
+        let chart;
+
+        document.addEventListener('livewire:initialized', () => {
+
+            chart = new ApexCharts(document.querySelector("#apexChartContainer"), {
                 chart: {
-                    type: 'bar', // Anda bisa ganti tipe chart
-                    height: 350,
-                    id: 'salesChart' // ID unik untuk chart, penting untuk pembaruan
+                    type: 'bar',
+                    height: 350
                 },
                 series: [{
                     name: 'Agenda Diajukan',
-                    data: initialDataPoints
+                    data: @json($dataPoints ?? [])
                 }],
                 xaxis: {
-                    categories: initialLabels
+                    categories: @json($labels ?? [])
                 },
                 plotOptions: {
                     bar: {
                         horizontal: false,
-                        columnWidth: '20%', // Mengubah lebar batang
+                        columnWidth: '50%', // Mengubah lebar batang
                         borderRadius: 5, // Membuat sudut batang membulat
                     },
                 },
                 dataLabels: {
-                    enabled: false // <-- Atur ini menjadi 'false'
+                    enabled: true // <-- Atur ini menjadi 'false'
                 },
-                // title: {
-                //     text: 'Data Agenda Tahun ' + currentYear
-                // }
-            };
-
-            // Inisialisasi Chart
-            var chart = new ApexCharts(document.querySelector("#apexChartContainer"), options);
-            chart.render();
-        });
-
-        // --- Contoh Penanganan Pembaruan Data (Jika Anda memiliki fitur update) ---
-        /*
-        document.addEventListener('livewire:update-chart', (event) => {
-            // Ambil data baru yang dipancarkan dari component PHP
-            const newDataPoints = event.detail.dataPoints;
-            const newLabels = event.detail.labels;
-
-            // Perbarui Series (nilai)
-            ApexCharts.exec('salesChart', 'updateSeries', [{
-                data: newDataPoints
-            }]);
-
-            // Perbarui Label (sumbu X)
-            ApexCharts.exec('salesChart', 'updateOptions', {
-                xaxis: {
-                    categories: newLabels
-                }
             });
+
+            chart.render();
+
+            Livewire.on('updateChart', (event) => {
+
+                let data = event.data ?? event.detail?.data ?? [];
+                let labels = event.labels ?? event.detail?.labels ?? [];
+
+                console.log('UPDATE:', data, labels);
+
+                if (!chart) return;
+
+                chart.updateOptions({
+                    series: [{
+                        data: data.map(Number) // 🔥 pastikan number
+                    }],
+                    xaxis: {
+                        categories: labels
+                    }
+                });
+
+            });
+
         });
-        */
     </script>
 </div>

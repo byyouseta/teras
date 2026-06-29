@@ -65,9 +65,10 @@ class Detail extends Component
 
         $this->urutan = $this->agenda->user()->count() + 1;
 
-        $today = Carbon::now()->format('Y-m-d');
-        $tanggalAgenda = Carbon::parse($this->agenda->tanggal_agenda)->format('Y-m-d');
-        if ($today > $tanggalAgenda) {
+        $today = Carbon::today();
+        $tanggalAgenda = Carbon::parse($this->agenda->tanggal);
+
+        if ($today->gt($tanggalAgenda)) {
             $this->statusEditUndangan = false;
         } else {
             $this->statusEditUndangan = true;
@@ -385,6 +386,16 @@ class Detail extends Component
         $filename = "undangan-{$slug}-{$hash}.pdf";
 
         $path = $folder . $filename;
+
+        //cek apakah ada perubahan data agenda dibanding file undangan yang sudah ada
+        $fileExists = Storage::disk('public')->exists($path);
+        if ($agenda->updated_at && $fileExists) {
+            $fileUpdatedAt = Carbon::createFromTimestamp(Storage::disk('public')->lastModified($path));
+            if ($agenda->updated_at->gt($fileUpdatedAt)) {
+                // File sudah kadaluarsa, hapus file lama
+                Storage::disk('public')->delete($path);
+            }
+        }
 
         if (Storage::disk('public')->exists($path)) {
             $this->undanganUrl = route('agenda.viewUndangan', $filename) . '?r=' . Str::random(6);
