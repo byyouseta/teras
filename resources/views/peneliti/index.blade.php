@@ -1,6 +1,6 @@
 @extends('layouts.mantis')
 @section('header-title')
-    SIPENELITI
+    SIPINTER
 @endsection
 @section('sidebar')
     @include('layouts.sidebar_peneliti')
@@ -16,10 +16,12 @@
     <div class="col-md-12">
         <div class="card">
             <div class="card-body">
-                Halo {{ Auth::user()->name }}, kamu sedang mengakses modul SIPENELITI.
+                Halo {{ Auth::user()->name }}, kamu sedang mengakses modul SIPINTER.
             </div>
         </div>
     </div>
+
+    @livewire('sipeneliti.dashboard')
 
     {{-- <div class="col-md-6 col-xl-3">
         <div class="card">
@@ -77,3 +79,6 @@
         </div>
     </div> --}}
 @endsection
+@push('scripts')
+    <script src="{{ asset('mantis/assets/js/plugins/apexcharts.min.js') }}"></script>
+@endpush

@@ -74,13 +74,13 @@
                         </a>
                     </div>
                     <div class="col-sm mb-3">
-                        <a href="{{ route('peneliti.register') }}" class="text-decoration-none">
+                        <a href="{{ route('peneliti.main') }}" class="text-decoration-none">
                             <div class="card shadow-sm h-100">
                                 <div class="card-body text-center">
                                     <img src="{{ asset('assets/images/analyze.png') }}" alt="Penelitian" class="mb-3"
                                         style="max-height: 50px;">
-                                    <h5 class="card-title">SIPENELITI</h5>
-                                    <p class="card-text text-muted">Sistem Perizinan Penelitian Terintegrasi</p>
+                                    <h5 class="card-title">SIPINTER</h5>
+                                    <p class="card-text text-muted">Sistem Informasi PenelitIaN TERpadu</p>
                                 </div>
                             </div>
                         </a>

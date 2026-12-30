@@ -7,9 +7,14 @@ use App\Models\UserOtp;
 use Carbon\Carbon;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\RequestException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Locked;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
 use Livewire\Component;
 
 class ForgotPassword extends Component
@@ -24,7 +29,7 @@ class ForgotPassword extends Component
     public $password;
     public $password_confirmation;
 
-    public $user_id;
+    #[Locked] public $user_id;
     public $timer = 0;
 
     public $recaptcha;
@@ -41,15 +46,24 @@ class ForgotPassword extends Component
             'recaptcha' => 'required|recaptchav3:verif,0.5',
         ], $messages);
 
+        $key = 'otp-request:' . Str::lower($this->username) . '|' . request()->ip();
+        if (RateLimiter::tooManyAttempts($key, 3)) {
+            throw ValidationException::withMessages([
+                'username' => 'Terlalu banyak permintaan. Coba lagi dalam '
+                    . RateLimiter::availableIn($key) . ' detik.',
+            ]);
+        }
+        RateLimiter::hit($key, 300);
+
         $user = \App\Models\User::where('username', $this->username)->first();
         if (!$user) {
             throw ValidationException::withMessages([
-                'username' => 'NIP tidak ditemukan. Pastikan NIP yang dimasukkan benar.',
+                'username' => 'Jika NIP terdaftar, kode OTP akan dikirim',
             ]);
         }
 
         // 2️⃣ Generate OTP (6 digit)
-        $otp = rand(100000, 999999);
+        $otp = random_int(100000, 999999);
 
         // Hapus OTP lama
         UserOtp::where('user_id', $user->id)->delete();
@@ -92,7 +106,7 @@ class ForgotPassword extends Component
         $this->step = 'otp';
         $this->timer = 60; // countdown resend
 
-        session()->flash('sukses', 'OTP dikirim ke WhatsApp');
+        session()->flash('sukses', 'Jika NIP terdaftar, kode OTP akan dikirim ke WhatsApp.');
     }
 
     public function updatedOtpInputs()
@@ -100,48 +114,120 @@ class ForgotPassword extends Component
         $this->otp = implode('', $this->otpInputs);
     }
 
+    // public function verifOtp()
+    // {
+    //     $this->validate([
+    //         'otp' => 'required|digits:6',
+    //     ]);
+
+    //     $user = UserOtp::where('user_id', $this->user_id)->first();
+
+    //     if (!$user) {
+    //         abort(403);
+    //     }
+
+    //     // cek expired
+    //     if (now()->gt($user->expires_at)) {
+    //         throw ValidationException::withMessages([
+    //             'otp' => 'OTP sudah kadaluarsa',
+    //         ]);
+    //     }
+
+    //     // cek OTP
+    //     if (!Hash::check($this->otp, $user->otp)) {
+    //         throw ValidationException::withMessages([
+    //             'otp' => 'OTP salah',
+    //         ]);
+    //     }
+
+    //     // 👉 pindah ke reset password
+    //     Session::flash('sukses', 'OTP berhasil diverifikasi. Silakan buat password baru.');
+    //     $this->step = 'password';
+    // }
+
+    // public function resetPassword()
+    // {
+    //     $this->validate([
+    //         'password' => 'required|min:6|confirmed',
+    //     ]);
+
+    //     $user = User::find($this->user_id);
+
+    //     $user->password = Hash::make($this->password);
+    //     $user->save();
+
+    //     session()->flash('sukses', 'Password berhasil diubah');
+
+    //     return redirect()->route('login');
+    // }
+
     public function verifOtp()
     {
-        $this->validate([
-            'otp' => 'required|digits:6',
+        $this->validate(['otp' => 'required|digits:6']);
+
+        $userId = session('otp_user_id');
+        abort_unless($userId && (int) $userId === (int) $this->user_id, 403);
+
+        $key = 'otp-verify:' . $userId . '|' . request()->ip();
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            throw ValidationException::withMessages([
+                'otp' => 'Terlalu banyak percobaan. Minta kode baru.',
         ]);
-
-        $user = UserOtp::where('user_id', $this->user_id)->first();
-
-        if (!$user) {
-            abort(403);
         }
 
-        // cek expired
-        if (now()->gt($user->expires_at)) {
+        $record = UserOtp::where('user_id', $userId)->first();
+
+        if (!$record || now()->gt($record->expires_at)) {
+            throw ValidationException::withMessages(['otp' => 'OTP sudah kadaluarsa']);
+        }
+
+        if (!Hash::check($this->otp, $record->otp)) {
+            RateLimiter::hit($key, 300);
+            $record->increment('attempts');
+
+            if ($record->attempts >= 5) {
+                $record->delete();
             throw ValidationException::withMessages([
-                'otp' => 'OTP sudah kadaluarsa',
+                    'otp' => 'Terlalu banyak percobaan. Minta kode baru.',
             ]);
         }
-
-        // cek OTP
-        if (!Hash::check($this->otp, $user->otp)) {
-            throw ValidationException::withMessages([
-                'otp' => 'OTP salah',
-            ]);
+            throw ValidationException::withMessages(['otp' => 'OTP salah']);
         }
 
-        // 👉 pindah ke reset password
-        Session::flash('sukses', 'OTP berhasil diverifikasi. Silakan buat password baru.');
-        $this->step = 'password';
+        // Sukses: OTP sekali pakai
+        $record->delete();
+        RateLimiter::clear($key);
+
+        session()->put('password_reset_user_id', $userId);
+        session()->put('password_reset_verified_at', now()->timestamp);
+        session()->save();
+
+        $this->step  = 'password';
+        $this->timer = 0;
     }
 
     public function resetPassword()
     {
         $this->validate([
-            'password' => 'required|min:6|confirmed',
+            'password' => ['required', 'confirmed', Password::min(8)],
         ]);
 
-        $user = User::find($this->user_id);
+        // WAJIB: hanya boleh lanjut jika OTP sudah diverifikasi di sesi ini
+        $userId     = session('password_reset_user_id');
+        $verifiedAt = session('password_reset_verified_at');
 
-        $user->password = Hash::make($this->password);
-        $user->save();
+        abort_unless($userId && $verifiedAt && (now()->timestamp - $verifiedAt) <= 600, 403);
 
+        $user = User::findOrFail($userId);
+
+        $user->forceFill([
+            'password'       => Hash::make($this->password),
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        DB::table('sessions')->where('user_id', $user->id)->delete();
+
+        session()->forget(['otp_user_id', 'password_reset_user_id', 'password_reset_verified_at']);
         session()->flash('sukses', 'Password berhasil diubah');
 
         return redirect()->route('login');

@@ -9,8 +9,8 @@ class ResearchFollowUp extends Model
     protected $fillable = [
 
         'research_request_id',
-        'research_status_history_id',
-        'type',
+        'module',
+        'module_id',
         'status',
         'closed_at',
         'created_by',
@@ -51,6 +51,13 @@ class ResearchFollowUp extends Model
         return $this->hasMany(
             ResearchFollowUpMessage::class
         )->oldest();
+    }
+
+    public function lastSender()
+    {
+        return $this->hasMany(
+            ResearchFollowUpMessage::class
+        )->oldest()->first()->sender;
     }
 
     public function getStatusLabelAttribute()

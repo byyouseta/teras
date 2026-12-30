@@ -1,6 +1,6 @@
 @extends('layouts.mantis')
 @section('header-title')
-    SIPENELITI
+    SIPINTER
 @endsection
 @section('sidebar')
     @include('layouts.sidebar_peneliti')

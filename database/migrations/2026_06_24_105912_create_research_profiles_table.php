@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('research_profiles', function (Blueprint $table) {
             $table->id();
-             $table->foreignId('research_request_id')
+            $table->foreignId('research_request_id')
                 ->constrained()
                 ->cascadeOnDelete();
 
@@ -25,6 +25,7 @@ return new class extends Migration
 
             // Cadangan kebutuhan berikutnya
             $table->string('supervisor_name')->nullable();
+            $table->string('second_supervisor_name')->nullable();
             $table->string('institution_unit')->nullable();
             $table->string('position')->nullable();
             $table->timestamps();

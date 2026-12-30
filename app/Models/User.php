@@ -13,6 +13,7 @@ class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
+
     use HasRoles;
 
     /**
@@ -29,7 +30,7 @@ class User extends Authenticatable
         'foto',
         'level',
         'is_active',
-        'gender'
+        'gender',
     ];
 
     protected $casts = [
@@ -69,7 +70,7 @@ class User extends Authenticatable
     {
         return Str::of($this->name)
             ->explode(' ')
-            ->map(fn(string $name) => Str::of($name)->substr(0, 1))
+            ->map(fn (string $name) => Str::of($name)->substr(0, 1))
             ->implode('');
     }
 
@@ -100,9 +101,11 @@ class User extends Authenticatable
 
     public function approvedDocumentVersions()
     {
-        return $this->hasMany(
-            ResearchDocumentVersions::class,
-            'approved_by'
-        );
+        return $this->hasMany(ResearchDocumentVersions::class, 'approved_by');
+    }
+
+    public function supervisor()
+    {
+        return $this->hasOne(ResearchMonitoring::class, 'supervisor_id');
     }
 }

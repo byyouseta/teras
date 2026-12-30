@@ -108,7 +108,7 @@
                                                 id="submission_type_akademisi" value="clinical"
                                                 wire:model.live.debounce.500ms="submission_type">
                                             <label class="form-check-label" for="submission_type_akademisi">
-                                                Klinisi
+                                                Klinis
                                             </label>
                                         </div>
                                         <div class="form-check">
@@ -116,7 +116,7 @@
                                                 id="submission_type_non_akademisi" value="non_clinical"
                                                 wire:model.live.debounce.500ms="submission_type">
                                             <label class="form-check-label" for="submission_type_non_akademisi">
-                                                Non Klinisi
+                                                Non Klinis
                                             </label>
                                         </div>
                                     </div>
@@ -157,6 +157,13 @@
                                                 <input type="text"
                                                     class="form-control @error('university') is-invalid @enderror"
                                                     id="university" wire:model="university">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="second_supervisor_name" class="form-label">Pembimbing
+                                                    2</label>
+                                                <input type="text"
+                                                    class="form-control @error('second_supervisor_name') is-invalid @enderror"
+                                                    id="second_supervisor_name" wire:model="second_supervisor_name">
                                             </div>
                                         </div>
                                     </div>
@@ -211,11 +218,12 @@
                                         <option>Eksperimental</option>
                                     </select>
                                 </div>
+
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="research_design" class="form-label">Desain Penelitian</label>
-                                    <select wire:model="research_design"
+                                    <select wire:model.live.debounce.500ms="research_design"
                                         class="form-select @error('research_design') is-invalid @enderror">
                                         <option value="">Pilih Desain</option>
                                         <option>Kuantitatif</option>
@@ -225,6 +233,15 @@
                                         <option>Lainnya</option>
                                     </select>
                                 </div>
+                                @if ($research_design == 'Lainnya')
+                                    <div class="form-group">
+                                        <label for="research_design_other" class="form-label">Desain Penelitian
+                                            Lainnya</label>
+                                        <input type="text" wire:model="research_design_other"
+                                            placeholder="Desain penelitian yang akan dilakukan"
+                                            class="form-control @error('research_design_other') is-invalid @enderror">
+                                    </div>
+                                @endif
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
@@ -234,8 +251,10 @@
                                         <option value="">Pilih Subjek</option>
                                         <option>Pasien</option>
                                         <option>Tenaga Kesehatan</option>
+                                        <option>Non Tenaga Kesehatan</option>
                                         <option>Rekam Medis</option>
                                         <option>Spesimen</option>
+                                        <option>Lainnya</option>
                                     </select>
                                 </div>
                             </div>
@@ -275,52 +294,48 @@
                             </div>
                         @endif
                         @if ($step == 4)
-                            <div class="form-group">
-                                <label for="proposal" class="form-label">Proposal</label>
-                                <input type="file" class="form-control @error('proposal') is-invalid @enderror"
-                                    wire:model="proposal" accept=".pdf">
-                                @if ($proposal)
-                                    <div class="fw-medium text-success fst-italic mt-2">
-                                        Proposal diunggah:
-                                        {{ $proposal->getClientOriginalName() }}
-                                    </div>
-                                @endif
-                            </div>
+                            @foreach ($masterDocuments as $document)
+                                <div class="form-group mb-3">
 
-                            <div class="form-group">
-                                <label for="surat_ijin_penelitian" class="form-label">Surat Izin Penelitian</label>
-                                <input type="file"
-                                    class="form-control @error('surat_ijin_penelitian') is-invalid @enderror"
-                                    wire:model="surat_ijin_penelitian" accept=".pdf">
-                                @if ($surat_ijin_penelitian)
-                                    <div class="fw-medium text-success fst-italic mt-2">
-                                        Surat Izin Penelitian diunggah:
-                                        {{ $surat_ijin_penelitian->getClientOriginalName() }}
-                                    </div>
-                                @endif
-                            </div>
-                            <div class="form-group">
-                                <label for="cv" class="form-label">Curriculum Vitae</label>
-                                <input type="file" class="form-control @error('cv') is-invalid @enderror"
-                                    wire:model="cv" accept=".pdf">
-                                @if ($cv)
-                                    <div class="fw-medium text-success fst-italic mt-2">
-                                        Curriculum Vitae diunggah:
-                                        {{ $cv->getClientOriginalName() }}
-                                    </div>
-                                @endif
-                            </div>
-                            <div class="form-group">
-                                <label for="gcp" class="form-label">Sertifikat Good Clinical Practice (jika ada)</label>
-                                <input type="file" class="form-control @error('gcp') is-invalid @enderror"
-                                    wire:model="gcp" accept=".pdf">
-                                @if ($gcp)
-                                    <div class="fw-medium text-success fst-italic mt-2">
-                                        Sertifikat Good Clinical Practice diunggah:
-                                        {{ $gcp->getClientOriginalName() }}
-                                    </div>
-                                @endif
-                            </div>
+                                    <label class="form-label">
+
+                                        {{ $document->name }}
+
+                                        @if ($document->required)
+                                            <span class="text-danger">*</span>
+                                        @endif
+
+                                    </label>
+
+                                    <input type="file"
+                                        class="form-control @error('documents.' . $document->code) is-invalid @enderror"
+                                        wire:model="documents.{{ $document->code }}" accept=".pdf">
+
+                                    @error('documents.' . $document->code)
+                                        <div class="invalid-feedback">
+                                            {{ $message }}
+                                        </div>
+                                    @enderror
+
+                                    @if (isset($documents[$document->code]))
+                                        <small class="text-success d-block mt-2">
+                                            {{ $documents[$document->code]->getClientOriginalName() }}
+                                        </small>
+                                    @endif
+
+                                    @if ($document->template_path)
+                                        <div class="mt-2">
+
+                                            <a href="{{ route('peneliti.template.download', Crypt::encryptString($document->id)) }}" target="_blank">
+                                                📄 Download Template {{ $document->name }}
+                                            </a>
+
+                                        </div>
+                                    @endif
+
+                                </div>
+                            @endforeach
+
                             <div class="form-group">
                                 <small class="text-muted">* Dokumen yang diunggah harus dalam format PDF dan ukuran
                                     maksimal
@@ -352,6 +367,78 @@
                                     Mematuhi ketentuan yang ada di rumah sakit
                                 </label>
                             </div>
+                            {{-- Input verifikasi OTP --}}
+                            <div class="form-group mt-3">
+                                <label class="form-label d-block">
+                                    Metode Verifikasi
+                                </label>
+
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="form-check">
+                                        <input type="radio"
+                                            class="form-check-input @error('otp_method') is-invalid @enderror"
+                                            id="otp_email" value="email" wire:model="otp_method" name="otp_method">
+                                        <label class="form-check-label" for="otp_email">
+                                            Email
+                                        </label>
+                                    </div>
+
+                                    <div class="form-check">
+                                        <input type="radio"
+                                            class="form-check-input @error('otp_method') is-invalid @enderror"
+                                            id="otp_whatsapp" value="whatsapp" wire:model="otp_method"
+                                            name="otp_method">
+                                        <label class="form-check-label" for="otp_whatsapp">
+                                            WhatsApp
+                                        </label>
+                                    </div>
+
+                                    <div x-data="{
+                                        countdown: {{ $otpCooldown }},
+                                        timer: null,
+                                    
+                                        start() {
+                                            if (this.countdown <= 0) return;
+                                    
+                                            this.timer = setInterval(() => {
+                                                this.countdown--;
+                                    
+                                                if (this.countdown <= 0) {
+                                                    clearInterval(this.timer);
+                                                }
+                                            }, 1000);
+                                        }
+                                    }" x-init="start()">
+                                        <button type="button" class="btn btn-primary btn-sm" wire:click="sendOtp"
+                                            x-bind:disabled="countdown > 0">
+
+                                            <template x-if="countdown > 0">
+                                                <span>
+                                                    <i class="ti ti-clock me-1"></i>
+                                                    Kirim ulang dalam <span x-text="countdown"></span> detik
+                                                </span>
+                                            </template>
+
+                                            <template x-if="countdown <= 0">
+                                                <span>
+                                                    <i class="ti ti-send me-1"></i>
+                                                    Kirim OTP
+                                                </span>
+                                            </template>
+
+                                        </button>
+                                    </div>
+
+                                </div>
+                            </div>
+                            <div class="form-group mt-3">
+                                <label class="form-label">Verifikasi OTP</label>
+                                <input type="text" class="form-control w-50 @error('otp') is-invalid @enderror"
+                                    wire:model="otp" placeholder="Masukkan OTP yang diterima">
+                                @error('otp')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
                             <div class="form-group mt-3">
                                 <label class="form-label">
                                     Berapa hasil dari
@@ -360,7 +447,7 @@
                                     </strong> ?
                                 </label>
                                 <input type="number"
-                                    class="form-control @error('capchaAnswer') is-invalid @enderror"
+                                    class="form-control w-50 @error('capchaAnswer') is-invalid @enderror"
                                     wire:model.defer="captchaAnswer">
                                 @error('captchaAnswer')
                                     <small class="text-danger">
@@ -406,10 +493,10 @@
                         <button type="submit" class="btn btn-primary me-2 d-inline-flex align-items-center">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                                 viewBox="0 0 24 24" fill="currentColor"
-                                class="icon icon-tabler icons-tabler-filled icon-tabler-send">
+                                class="icon icon-tabler icons-tabler-filled icon-tabler-device-floppy">
                                 <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                                 <path
-                                    d="M21.864 3.549l-6.454 17.868a1.55 1.55 0 0 1 -1.41 .903a1.54 1.54 0 0 1 -1.394 -.874l-2.88 -5.759zm-1.414 -1.414l-12.139 12.138l-5.728 -2.864a1.55 1.55 0 0 1 -.903 -1.409c0 -.606 .353 -1.157 .981 -1.44z" />
+                                    d="M16 3a1 1 0 0 1 .707 .293l4 4a1 1 0 0 1 .293 .707v10a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12a3 3 0 0 1 3 -3h1v4a1 1 0 0 0 .883 .993l.117 .007h6a1 1 0 0 0 1 -1v-4zm-4 8a2.995 2.995 0 0 0 -2.995 2.898a1 1 0 0 0 -.005 .102a3 3 0 1 0 3 -3m1 -8v3h-4v-3z" />
                             </svg>
                             <span>Simpan & Kirim</span>
                         </button>

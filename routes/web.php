@@ -85,23 +85,40 @@ Route::middleware('auth')->group(function () {
     Route::get('/etika/rtl/{file}', [EtikaController::class, 'fileRtl'])->name('etika.file.tindak.lanjut');
 });
 
-Route::get('/sipeneliti/register', [SipenelitiController::class, 'index'])->name('peneliti.register');
-Route::get('/sipeneliti/tracking', [SipenelitiController::class, 'tracking'])->name('peneliti.tracking');
-Route::get('/sipeneliti/followup/{attachment}/preview', [SipenelitiController::class, 'preview'])->name('peneliti.followup.attachment.preview');
-Route::get('/sipeneliti/followup/{attachment}/download', [SipenelitiController::class, 'download'])->name('peneliti.followup.attachment.download');
+Route::get('/sipinter/main', [SipenelitiController::class, 'main'])->name('peneliti.main');
+Route::get('/sipinter/register', [SipenelitiController::class, 'index'])->name('peneliti.register');
+Route::get('/sipinter/syarat', [SipenelitiController::class, 'syarat'])->name('peneliti.syarat');
+Route::get('/sipinter/tracking', [SipenelitiController::class, 'tracking'])->name('peneliti.tracking');
+Route::get('/sipinter/followup/{attachment}/preview', [SipenelitiController::class, 'preview'])->name('peneliti.followup.attachment.preview');
+Route::get('/sipinter/followup/{attachment}/download', [SipenelitiController::class, 'download'])->name('peneliti.followup.attachment.download');
+Route::get('/sipinter/template/{id}/download', [SipenelitiController::class, 'downloadTemplate'])->name('peneliti.template.download');
+Route::get('/sipinter/payment-receipt/{id}/preview', [SipenelitiController::class, 'previewPaymentReceipt'])->name('research-payment-receipt.preview');
+Route::get('/sipinter/document-version/{id}/preview', [SipenelitiController::class, 'previewDocumentVersion'])->name('peneliti.document-version.preview');
 
 Route::get('/peneliti/index', [PenelitiController::class, 'index'])->name('peneliti.dashboard');
 Route::get('/peneliti/list', [PenelitiController::class, 'list'])->name('peneliti.list');
-Route::get('/peneliti/ethics', [PenelitiController::class, 'ethics'])->name('peneliti.list.ethics');
 Route::get('/peneliti/{researchRequest}/show', [PenelitiController::class, 'show'])->name('research.show');
+Route::get('/peneliti/ethics', [PenelitiController::class, 'ethics'])->name('peneliti.list.ethics');
 Route::get('/peneliti/{researchRequest}/ethics', [PenelitiController::class, 'ethicsshow'])->name('research.show-ethics');
+Route::get('/peneliti/ethic-letter/{letter}/download', [PenelitiController::class, 'downloadEthicLetter'])->name('research.ethic-letter.download');
+Route::get('/peneliti/ethic-draft/{letter}/download', [PenelitiController::class, 'downloadEthicDraft'])->name('research.ethic-draft.stream');
+Route::get('/peneliti/telaah/{id}/pdf', [PenelitiController::class, 'streamReviewPdf'])->name('research.review.pdf');
 
 Route::get('/peneliti/{document}/preview', [PenelitiController::class, 'preview'])->name('research-document.preview');
 Route::get('/peneliti/document-version/{id}/preview', [PenelitiController::class, 'previewDocumentVersion'])->name('research-document-version.preview');
 Route::get('/peneliti/{document}/download', [PenelitiController::class, 'download'])->name('research-document.download');
 Route::get('/peneliti/document-version/{id}/download', [PenelitiController::class, 'downloadDocumentVersion'])->name('research-document-version.download');
+Route::get('/peneliti/payment-letter/{id}/preview', [PenelitiController::class, 'previewPaymentLetter'])->name('research-payment-letter.preview');
+Route::get('/peneliti/payment-receipt/{id}/preview', [PenelitiController::class, 'previewReceipt'])->name('research-payment-receipt-verif.preview');
+
+Route::get('/peneliti/approval-supervisor', [PenelitiController::class, 'approvalSupervisor'])->name('peneliti.approval-supervisor');
 
 Route::get('/peneliti/master/template', [MasterPenelitianController::class, 'masterTemplate'])->name('peneliti.master.template');
+Route::get('/peneliti/master/document', [MasterPenelitianController::class, 'document'])->name('peneliti.master.document');
+Route::get('/peneliti/master/document/{document}/download', [MasterPenelitianController::class, 'download'])->name('master-research-document.download');
+Route::get('/peneliti/master/ethic_template', [MasterPenelitianController::class, 'ethicTemplate'])->name('peneliti.master.ethic_template');
+Route::get('/peneliti/master/survey', [MasterPenelitianController::class, 'survey'])->name('peneliti.master.survey');
+Route::get('/peneliti/master/tarif', [MasterPenelitianController::class, 'masterTarif'])->name('peneliti.master.tarif');
 
 Route::get('/master/unit', [MasterController::class, 'masterUnit'])->name('master.unit');
 Route::get('/master/pegawai', [MasterController::class, 'masterPegawai'])->name('master.pegawai');

@@ -9,6 +9,8 @@ class ResearchRequest extends Model
     protected $guarded = [];
 
     protected $casts = [
+        'start_date' => 'date',
+        'end_date' => 'date',
         'submitted_at' => 'datetime',
         'approved_at' => 'datetime',
     ];
@@ -30,6 +32,16 @@ class ResearchRequest extends Model
         );
     }
 
+    public function ethicReview()
+    {
+        return $this->hasOne(ResearchEthicReviews::class);
+    }
+
+    public function ethicLetter()
+    {
+        return $this->hasOne(ResearchEthicLetter::class);
+    }
+
     public function profile()
     {
         return $this->hasOne(ResearchProfile::class);
@@ -40,6 +52,33 @@ class ResearchRequest extends Model
         return $this->hasOne(ResearchFollowUp::class)
             ->where('status', 'open')
             ->latestOfMany();
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(ResearchPayment::class);
+    }
+
+    public function activePayment()
+    {
+        return $this->hasOne(ResearchPayment::class)
+            ->latestOfMany();
+    }
+
+    public function researchPermit()
+    {
+        return $this->hasOne(ResearchDocument::class)
+            ->where('document_type', 'research_permit');
+    }
+
+    public function monitorings()
+    {
+        return $this->hasMany(ResearchMonitoring::class);
+    }
+
+    public function survey()
+    {
+        return $this->hasOne(ResearchSurveys::class);
     }
 
     public function getFollowUpBadgeColorAttribute()
@@ -104,7 +143,11 @@ class ResearchRequest extends Model
             'approved' => 'success',
             'payment' => 'primary',
             'active' => 'success',
-            'finished' => 'dark',
+            'report_submitted' => 'info',
+            'report_verification' => 'warning',
+            'research_completed' => 'success',
+            'final_report' => 'success',
+            'completed' => 'dark',
             'rejected' => 'danger',
             'cancelled' => 'secondary',
             default => 'secondary',
@@ -122,7 +165,11 @@ class ResearchRequest extends Model
             'approved' => 'success',
             'payment' => 'primary',
             'active' => 'success',
-            'finished' => 'dark',
+            'report_submitted' => 'info',
+            'report_verification' => 'warning',
+            'research_completed' => 'success',
+            'final_report' => 'success',
+            'completed' => 'dark',
             'rejected' => 'danger',
             'cancelled' => 'secondary',
 
@@ -140,7 +187,11 @@ class ResearchRequest extends Model
             'approved' => 'Disetujui',
             'payment' => 'Pembayaran',
             'active' => 'Aktif',
-            'finished' => 'Selesai',
+            'report_submitted' => 'Laporan Sementara Diajukan',
+            'report_verification' => 'Verifikasi Laporan Sementara',
+            'research_completed' => 'Penelitian Selesai di RS',
+            'final_report' => 'Verifikasi Laporan Akhir',
+            'completed' => 'Selesai',
             'rejected' => 'Ditolak',
             'cancelled' => 'Dibatalkan',
         ];
@@ -155,8 +206,14 @@ class ResearchRequest extends Model
             'revision' => 'Perlu Revisi',
             'approved' => 'Disetujui',
             'payment' => 'Menunggu Pembayaran',
-            'active' => 'Penelitian Aktif',
-            'finished' => 'Selesai',
+            'active' => 'Penelitian Berlangsung',
+
+            'report_submitted' => 'Laporan Sementara Diajukan',
+            'report_verification' => 'Verifikasi Laporan Sementara',
+            'research_completed' => 'Penelitian Selesai di RS',
+            'final_report' => 'Verifikasi Laporan Akhir',
+
+            'completed' => 'Selesai',
             'rejected' => 'Ditolak',
             'cancelled' => 'Dibatalkan',
             default => $this->status,
@@ -175,15 +232,16 @@ class ResearchRequest extends Model
                 'revision' => 'Revisi',
                 'rejected' => 'Tolak',
             ],
-
-            'approved' => [
-                'payment' => 'Tagihan',
-            ],
             'payment' => [
-                'active' => 'Aktifkan',
+                'active' => 'Aktifkan Penelitian',
             ],
-            'active' => [
-                'finished' => 'Selesaikan',
+
+            // 'active' => [
+            //     'report_submitted' => 'Ajukan Laporan Sementara',
+            // ],
+            'report_submitted' => [
+                'report_verification' => 'Verifikasi Laporan Sementara',
+                'revision' => 'Revisi',
             ],
 
             default => [],
@@ -201,6 +259,10 @@ class ResearchRequest extends Model
             // Persetujuan
             'approved' => 'success',
             'active' => 'success',
+            'report_submitted' => 'warning',
+            'report_verification' => 'primary',
+            'research_completed' => 'success',
+            'final_report' => 'success',
             'finished' => 'dark',
 
             // Keuangan
@@ -232,5 +294,22 @@ class ResearchRequest extends Model
             'non_clinical' => 'Non Klinis',
             default => '-',
         };
+    }
+
+    public function getIsEthicSubmittedAttribute()
+    {
+        return ! is_null($this->ethic_submitted_at);
+    }
+
+    public function ethicDocumentsCompleted(): bool
+    {
+        $required = MasterResearchDocuments::query()
+            ->where('stage', 'ethical_review')
+            ->where('required', true)
+            ->pluck('code');
+
+        return $this->documents()
+            ->whereIn('document_type', $required)
+            ->count() === $required->count();
     }
 }

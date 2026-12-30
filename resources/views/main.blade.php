@@ -99,8 +99,8 @@
                                 <div class="card-body text-center">
                                     <img src="{{ asset('assets/images/analyze.png') }}" alt="Penelitian" class="mb-3"
                                         style="max-height: 50px;">
-                                    <h5 class="card-title">SIPENELITI</h5>
-                                    <p class="card-text text-muted">Sistem Perizinan Penelitian Terintegrasi</p>
+                                    <h5 class="card-title">SIPINTER</h5>
+                                    <p class="card-text text-muted">Sistem Informasi PenelitIaN TERpadu</p>
                                 </div>
                             </div>
                         </a>

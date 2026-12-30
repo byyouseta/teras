@@ -1,6 +1,6 @@
 @extends('layouts.mantis')
 @section('header-title')
-    SIPENELITI
+    SIPINTER
 @endsection
 @section('sidebar')
     @include('layouts.sidebar_peneliti')
@@ -8,7 +8,7 @@
 
 @section('breadcrumb')
     <ul class="breadcrumb mb-0">
-        <li class="breadcrumb-item"><a href="{{ route('peneliti.dashboard') }}">Master Template</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('peneliti.master.template') }}">Master Template</a></li>
         {{-- <li class="breadcrumb-item" aria-current="page">List</li> --}}
     </ul>
 @endsection

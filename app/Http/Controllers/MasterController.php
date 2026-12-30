@@ -15,6 +15,11 @@ class MasterController extends Controller implements HasMiddleware
         ];
     }
 
+    public function masterTarif(Request $request)
+    {
+        return view('master.tarif');
+    }
+
     public function masterUnit(Request $request)
     {
         return view('master.unit');

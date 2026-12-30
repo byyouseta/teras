@@ -5,8 +5,8 @@
                 wire:model.live.debounce.500ms="search">
         </div>
     </div>
-    <div class="card">
-        <div class="card-body">
+    <div class="card ">
+        <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-hover">
                     <thead>
@@ -14,7 +14,10 @@
                             <th>No Permohonan</th>
                             <th>Judul</th>
                             <th>Peneliti</th>
-                            <th>Institusi</th>
+                            <th>Tipe Penelitian</th>
+                            <th>Status Penelitian</th>
+                            <th>Status Etik</th>
+                            <th>Surat Etika</th>
                             <th>Aksi</th>
                         </tr>
                     </thead>
@@ -24,9 +27,26 @@
                                 <td> {{ $research->request_no }} </td>
                                 <td> {{ $research->title }} </td>
                                 <td> {{ $research->researcher_name }} </td>
-                                <td> {{ $research->institution }} </td>
+                                <td> {{ $research->submission_type == 'non_clinical' ? 'Non Klinis' : 'Klinis' }} </td>
+                                <td> <span class="badge bg-{{ $research->statusColor }} ">
+                                        {{ $research->statusLabel }}
+                                    </span>
+                                </td>
+                                <td> <span
+                                        class="badge {{ $research->ethic_status == 'approved' ? 'bg-success' : 'bg-warning' }}">{{ $research->ethic_status ?? 'Belum ada' }}
+                                    </span>
+                                </td>
+                               <td class="text-center">
+                                    @if ($research->published_at)
+                                        <i class="ti ti-circle-check text-success fs-4"
+                                            title="Sudah diterbitkan"></i>
+                                    @else
+                                        <i class="ti ti-circle-x text-secondary fs-4"
+                                            title="Belum diterbitkan"></i>
+                                    @endif
+                                </td>
                                 <td>
-                                    <a href="{{ route('research.show-ethics', $research) }}"
+                                    <a href="{{ route('research.show-ethics', Crypt::encryptString($research->id)) }}"
                                         class="btn btn-primary btn-sm">
                                         Detail
                                     </a>

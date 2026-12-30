@@ -34,5 +34,12 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+    'whatsapp' => [
+        'domain' => env('DOMAIN_WA'),
+        'token' => env('TOKEN_WA'),
+    ],
+    'sipeneliti' => [
+        'email_operator' => env('EMAIL_OPERATOR_SIPINTER'),
+    ]
 
 ];
